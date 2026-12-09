@@ -108,11 +108,11 @@ column|invoices|is_interim|ca898ca64aa03c5158f378a60bb9ccbb
 column|invoices|is_personal_trade|ca898ca64aa03c5158f378a60bb9ccbb
 column|invoices|issued_date|559cfdfaaadba7a6e8d8bc5bd6e2a96d
 column|invoices|manual_prev_amount|5d186f79bbf00bec75ab4481a3cce44d
-column|invoices|prev_amount_override|5d186f79bbf00bec75ab4481a3cce44d
 column|invoices|notes|3455eeece8a52003d49d40dbd2ac6f3a
 column|invoices|paid_amount|5d186f79bbf00bec75ab4481a3cce44d
 column|invoices|period_end|559cfdfaaadba7a6e8d8bc5bd6e2a96d
 column|invoices|period_start|559cfdfaaadba7a6e8d8bc5bd6e2a96d
+column|invoices|prev_amount_override|5d186f79bbf00bec75ab4481a3cce44d
 column|invoices|shipping_fee_charge|ca898ca64aa03c5158f378a60bb9ccbb
 column|invoices|shipping_fee_qty|cea40e767d9d784073b41d7b117abd52
 column|invoices|shipping_fee|cea40e767d9d784073b41d7b117abd52
@@ -318,6 +318,7 @@ function|jwt_role||2e7ce5d2fc1dfc8799711e493191b018
 function|jwt_tenant_id||2e7ce5d2fc1dfc8799711e493191b018
 function|link_retail_membership|p_token text|b48299ac37d72be04f6a5f5fe913a8e0
 function|list_tenant_accounts||3ea764cd15f824481bb3762ec1b7e1d7
+function|login_lock_state|p_login_id text|328014ac8f41b29d743e4a71935ee850
 function|register_invited_account|p_token text, p_company_name text, p_login_id text, p_password text, p_terms_version text, p_privacy_version text|90551d09f68c03b5562db212286498d3
 function|register_retail_account|p_token text, p_login_id text, p_password text, p_terms_version text, p_privacy_version text|e9a2b3a0fe9d29d8b6ff36ecbddc4599
 function|register_staff_account|p_token text, p_login_id text, p_password text, p_name text, p_terms_version text, p_privacy_version text|b24bfacc2e8c25ba7d6dafb3e3e93309
