@@ -345,9 +345,10 @@
         throw new Error('auth_session_failed');
       }
 
+      // プラン取得はログイン済みの資格で呼ぶ（未ログインから叩ける状態をなくすため）
       const planRes = await fetch(`${SB_URL}/rest/v1/rpc/get_tenant_plan`, {
         method: 'POST',
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ p_tenant_id: account.tenant_id })
       });
       const tenantPlan = planRes.ok ? (await planRes.json()) || 'standard' : 'standard';
@@ -367,14 +368,41 @@
         window.location.href = safeNext || 'dashboard.html';
       }
     } catch(e) {
+      // 回数とロックはサーバー（DB）側で数えている。
+      // 画面の変数だけで数えていた頃は、再読み込みでカウントが0に戻り、
+      // 画面を使わず直接叩けばロックが一度も効かなかった。
+      // ここでは「本当のロック状態」を聞いて、それを表示に使う。
       _failCount++;
-      if (_failCount >= _MAX_FAILS) {
-        _lockUntil = Date.now() + _LOCK_MS;
-        _failCount = 0;
-        errorText.textContent = 'ログイン試行回数が上限に達しました。15分後に再試行してください';
-      } else {
-        const rem = _MAX_FAILS - _failCount;
-        errorText.textContent = `IDまたはパスワードが正しくありません（あと${rem}回失敗するとロックされます）`;
+      let shown = false;
+      try {
+        const lockRes = await fetch(`${SB_URL}/rest/v1/rpc/login_lock_state`, {
+          method: 'POST',
+          headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_login_id: loginId })
+        });
+        const state = lockRes.ok ? (await lockRes.json())[0] : null;
+        if (state && state.locked_seconds > 0) {
+          const mins = Math.ceil(state.locked_seconds / 60);
+          _lockUntil = Date.now() + state.locked_seconds * 1000;
+          _failCount = 0;
+          errorText.textContent = `ログイン試行回数が上限に達しました。${mins}分後に再試行してください`;
+          shown = true;
+        } else if (state && state.fails_left > 0 && state.fails_left < _MAX_FAILS) {
+          _failCount = _MAX_FAILS - state.fails_left;
+          errorText.textContent = `IDまたはパスワードが正しくありません（あと${state.fails_left}回失敗するとロックされます）`;
+          shown = true;
+        }
+      } catch(_) { /* 問い合わせに失敗したら下の控えの文を出す */ }
+
+      if (!shown) {
+        if (_failCount >= _MAX_FAILS) {
+          _lockUntil = Date.now() + _LOCK_MS;
+          _failCount = 0;
+          errorText.textContent = 'ログイン試行回数が上限に達しました。15分後に再試行してください';
+        } else {
+          const rem = _MAX_FAILS - _failCount;
+          errorText.textContent = `IDまたはパスワードが正しくありません（あと${rem}回失敗するとロックされます）`;
+        }
       }
       errorMsg.classList.add('show');
       btn.disabled = false;
